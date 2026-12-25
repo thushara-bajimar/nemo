@@ -14,6 +14,10 @@ Nemo is a local lost-and-found web application built with Flask and SQLite. Stud
 - Export listings as CSV
 - JSON endpoint at `/api/items`
 
+## Screenshot
+
+![Nemo homepage](docs/images/home.png)
+
 ## Requirements
 
 - Python 3.10 or newer
