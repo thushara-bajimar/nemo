@@ -113,3 +113,7 @@ nemo/
 The SQLite database is stored at `nemo.db` and is created locally. `.env` and `nemo.db` are intentionally ignored by Git.
 
 This app is intended for local development or a trusted internal network. It does not provide production authentication or rate limiting.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
