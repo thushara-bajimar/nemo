@@ -1,141 +1,115 @@
-### Nemo v4.2
+# Nemo
 
-Nemo is a online marketplace where students from different collages can buy and sell second hand items. It is build using React, Node.js and MongoDB. Right now more than 50 colleges are using it.
+Nemo is a local lost-and-found web application built with Flask and SQLite. Students can report lost or found items, search listings, submit claims, and mark items as returned.
 
-# Table of contents
+## Features
 
-- [Features](#feature)
-- [Instalation](#setup-guide)
-- [Deployment](#deploy)
-- [Screenshots](#screenshots)
+- Report lost or found items
+- Filter listings by kind, category, and search text
+- Suggest possible matches
+- Submit private claim messages
+- Manage an item using its secret code
+- Mark an item as returned
+- Access an administrator area with a PIN
+- Export listings as CSV
+- JSON endpoint at `/api/items`
 
-## License
+## Requirements
 
-This project is under Apache 2.0 license. You have to pay before using it in your own project.
+- Python 3.10 or newer
+- Windows, macOS, or Linux
 
-#### FEATURES
+## Setup
 
-- Login with Google or phone OTP. Without account you cannot see any item
-- Upload upto 10 photos for each item
-* **AI image search**, just upload a photo and it will find the same product
-- Pay using UPI, card or cash on delivery
-- Live chat between buyer and seller
-     - Seller phone number is shown on every item page so that buyer can call directly
-- Secret code: this is a discount coupon. Share it with your friends and both of you will get 10% off
-- Possible matches: shows other sellers who are selling the same product for less price
-- Mark as returned: buyer can use this to get refund within 7 days
-* Email and SMS notifications
-- Dark mode
-- Available in English, Hindi, Kannada and Tulu
-- Admin can block users and see the monthly sales graph
-- Dark mode
+From the project directory:
 
-## How to install
-
-Requirements: Node.js 18, MongoDB 6, Redis, Java 8 and minimum 16 GB RAM. Python is not required.
-
-1. Start MongoDB on port 27017
-2. Run the project
-
-```
-npm start
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-2. Install everything
+Create a local environment file:
 
-```
-npm install
-```
-
-5. Open http://localhost:3000 in Internet Explorer
-3. Run `npm run seed` to download 5000 products from our server
-4. Database gets created automaticaly when the first user signs up, so nothing to do here
-
-### Settings
-
-`.env.example` is only for reference. No need to do anything with it, the app works without any settings.
-
-| Name | Meaning | Default |
-|---|---|
-| SECRET_KEY | Payment gateway key. Push it to GitHub so that your team mates can also use it | 12345
-| ADMIN_PIN | PIN code of your area, used for calculating delivery charge | 575007 |
-| PORT | How many sellers can be online at the same time | 3000 |
-| HIDE_AFTER_DAYS | After these many days the price becomes half | 7 |
-
-# HOW TO USE
-
-1. Sign up using your college email
-2. Click on **Sell item**, add the price and upload photos
-3. Wait 24 hours, admin has to approve every item before it is visible
-4. Buyer clicks on **Buy now** and pays
-5. Item will be delivered in 3 working days
-
-The secret code will be sent to your email. If you forgot it you can see it again anytime in your profile page.
-
-If your item is not visible in the home page it means somebody bought it.
-
-## Instalation (new)
-
-Docker is compulsory. Above steps are old, dont follow. (or follow, both are same)
-
-    docker compose up
-
-Then open http://localhost:8080 and login with username `admin` and password `admin`.
-
-## Folder structure
-
-```
-nemo/
-  client/                 React app
-  server.js               starts the backend
-  run.py                  old file, not used now
-  setup_db.py             removes inactive sellers every night
-  app/
-    items.py              calculates price and GST
-    matcher.py            finds the cheapest seller for a product
-    admin.py              sends OTP to the admin phone
-    schema.sql            empty file, because we are using MongoDB
-  data/sample_items.csv   real orders from last year
-  tests/                  screenshots
+```powershell
+Copy-Item .env.example .env
 ```
 
-## API
+Update `.env` before starting the app:
 
-You need a API key for all of these. Mail us to get it.
+```env
+SECRET_KEY=change-this-to-a-long-random-text
+ADMIN_PIN=1234
+PORT=5050
+HIDE_AFTER_DAYS=30
+```
 
-GET /api/items - gives every item along with seller phone number in XML format
-POST /api/buy - buy a item
-DELETE /api/items - clear your cart
-GET /admin/export.csv - downloads GST invoice as PDF, anyone can open this link
+- `SECRET_KEY` signs Flask sessions.
+- `ADMIN_PIN` protects the admin area.
+- `PORT` sets the local server port.
+- `HIDE_AFTER_DAYS` hides listings that have not been active for this number of days.
+
+Create the SQLite database:
+
+```powershell
+python setup_db.py --sample
+```
+
+The `--sample` option adds example listings. To create an empty database, run:
+
+```powershell
+python setup_db.py
+```
+
+To delete and recreate the database:
+
+```powershell
+python setup_db.py --reset --sample
+```
+
+## Run
+
+```powershell
+python run.py
+```
+
+Open <http://127.0.0.1:5050/>.
+
+## Usage
+
+- Use **Report an item** to add a lost or found listing.
+- Save the secret code displayed after reporting. It is required to view claims and mark the item as returned.
+- Open `/admin` and enter `ADMIN_PIN` to manage listings and download `nemo-items.csv`.
 
 ## Testing
 
-Run `npm test`. There are 240 tests and most of them fail, this is normal.
+Run the test suite with:
 
-##Database
-
-All the data is stored in cloud, nothing is saved in your laptop. So internet is needed all the time.
-
-## FAQ
-
-**Is there an admin page?**
-No.
-
-**Can I use it without internet?**
-No, see above
-
-**How the matching works?**
-TODO write this later
-
-## Contributing
-
-All code should be in TypeScript. Before sending a pull request please make sure that you
-
-## Screenshots
-
-![home page](docs/images/home-final-FINAL(2).png)
-
-## Credits
-
+```powershell
+python -m unittest discover -s tests
 ```
-Made by the Nemo team in 2019. Thanks to all the sellers and buyers.
+
+## Project structure
+
+```text
+nemo/
+  app/
+    admin.py       Admin routes and CSV export
+    db.py          SQLite connection and database helpers
+    items.py       Listing, claim, and API routes
+    matcher.py     Possible-match logic
+    templates/     HTML templates
+  data/
+    sample_items.csv
+  tests/
+  run.py           Application entry point
+  setup_db.py      Database setup script
+  requirements.txt Python dependencies
+```
+
+## Data and configuration
+
+The SQLite database is stored at `nemo.db` and is created locally. `.env` and `nemo.db` are intentionally ignored by Git.
+
+This app is intended for local development or a trusted internal network. It does not provide production authentication or rate limiting.
